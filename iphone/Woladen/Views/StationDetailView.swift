@@ -297,10 +297,13 @@ struct StationDetailView: View {
                 Spacer(minLength: 0)
             }
 
-            if !feature.properties.openingHoursDisplay.isEmpty {
+            if let openingHours = woladenOpeningHoursDisplay(
+                feature.properties.openingHoursDisplay,
+                locale: .current
+            ), !openingHours.isEmpty {
                 HStack(spacing: 8) {
                     detailChip(
-                        text: feature.properties.openingHoursDisplay,
+                        text: openingHours,
                         systemImage: "clock"
                     )
                 }
@@ -459,7 +462,7 @@ struct StationDetailView: View {
                     .foregroundStyle(.secondary)
             } else {
                 ForEach(feature.properties.amenityExamples) { item in
-                    amenityRow(for: item)
+                    amenityRow(for: item, countryCode: feature.properties.countryCode)
                 }
             }
         }
@@ -532,7 +535,7 @@ struct StationDetailView: View {
         }
     }
 
-    private func amenityRow(for item: AmenityExample) -> some View {
+    private func amenityRow(for item: AmenityExample, countryCode: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: AmenityCatalog.symbol(for: "amenity_\(item.category)"))
                 .frame(width: 24)
@@ -541,9 +544,12 @@ struct StationDetailView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.name ?? AmenityCatalog.label(for: "amenity_\(item.category)"))
                     .font(.body)
-                Text(meta(for: item))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                let detail = meta(for: item, countryCode: countryCode)
+                if !detail.isEmpty {
+                    Text(detail)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
             Spacer()
         }
@@ -614,13 +620,20 @@ struct StationDetailView: View {
         cameraPosition = .region(region)
     }
 
-    private func meta(for example: AmenityExample) -> String {
+    private func meta(for example: AmenityExample, countryCode: String) -> String {
         var parts: [String] = []
         if let distance = example.distanceM {
             parts.append("~\(Int(distance.rounded())) m")
         }
         if let opening = example.openingHours, !opening.isEmpty {
-            parts.append(opening)
+            let display = woladenAmenityOpeningDisplay(
+                opening,
+                now: Date(),
+                timeZone: woladenOpeningTimeZone(countryCode: countryCode),
+                countryCode: countryCode,
+                locale: .current
+            ) ?? opening
+            parts.append(display)
         }
         return parts.isEmpty ? "" : parts.joined(separator: " • ")
     }

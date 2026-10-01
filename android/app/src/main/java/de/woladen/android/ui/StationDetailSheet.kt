@@ -66,6 +66,7 @@ import de.woladen.android.model.LiveEvseRow
 import de.woladen.android.model.availabilityStatus
 import de.woladen.android.model.displayPrice
 import de.woladen.android.model.formatAmenityOpeningHours
+import de.woladen.android.model.formatOpeningHoursForDisplay
 import de.woladen.android.model.hasPrimaryDetailHighlights
 import de.woladen.android.model.liveEvseRows
 import de.woladen.android.model.occupancySourceLabel
@@ -175,9 +176,9 @@ fun StationDetailSheet(
                                 symbol = "€"
                             )
                         }
-                        if (feature.properties.openingHoursDisplay.isNotBlank()) {
+                        formatOpeningHoursForDisplay(feature.properties.openingHoursDisplay)?.let { openingHours ->
                             DetailChip(
-                                text = feature.properties.openingHoursDisplay,
+                                text = openingHours,
                                 symbol = "🕒"
                             )
                         }
@@ -503,9 +504,9 @@ fun StationDetailWideDialog(
                                         symbol = "€"
                                     )
                                 }
-                                if (feature.properties.openingHoursDisplay.isNotBlank()) {
+                                formatOpeningHoursForDisplay(feature.properties.openingHoursDisplay)?.let { openingHours ->
                                     DetailChip(
-                                        text = feature.properties.openingHoursDisplay,
+                                        text = openingHours,
                                         symbol = "◷"
                                     )
                                 }

@@ -174,6 +174,30 @@ final class OpeningHoursStatusTests: XCTestCase {
         )
     }
 
+    func testOpeningHoursDisplayMatchesWebScheduleFormatting() {
+        XCTAssertEqual(
+            woladenOpeningHoursDisplay(
+                "Mo-Su 08:00-20:00; PH off",
+                locale: Locale(identifier: "de_DE")
+            ),
+            "Mo-So 08:00-20:00"
+        )
+        XCTAssertEqual(
+            woladenOpeningHoursDisplay(
+                "Tu-Th 11:00-14:00,17:00-22:00; Su closed",
+                locale: Locale(identifier: "de_DE")
+            ),
+            "Di-Do 11:00-14:00, 17:00-22:00"
+        )
+        XCTAssertEqual(
+            woladenOpeningHoursDisplay(
+                "PH,Mo-Su 11:00-23:00",
+                locale: Locale(identifier: "de_DE")
+            ),
+            "Mo-So 11:00-23:00; an Feiertagen geöffnet"
+        )
+    }
+
     func testCountryCodeSelectsStationLocalTimeZone() {
         XCTAssertEqual(woladenOpeningTimeZone(countryCode: "DEU").identifier, "Europe/Berlin")
         XCTAssertEqual(woladenOpeningTimeZone(countryCode: "FI").identifier, "Europe/Helsinki")

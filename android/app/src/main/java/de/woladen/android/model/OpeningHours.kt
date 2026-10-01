@@ -171,6 +171,128 @@ fun formatAmenityOpeningHours(
     return "$stateText · $transition"
 }
 
+private data class OpeningDisplayOptions(
+    val dayLabels: Map<String, String>,
+    val fromPrefix: String,
+    val closed: String,
+    val open: String,
+    val publicHolidayOpen: String
+)
+
+private fun openingDisplayOptions(locale: Locale): OpeningDisplayOptions {
+    val isGerman = locale.language.equals("de", ignoreCase = true)
+    return OpeningDisplayOptions(
+        dayLabels = if (isGerman) {
+            mapOf("Mo" to "Mo", "Tu" to "Di", "We" to "Mi", "Th" to "Do", "Fr" to "Fr", "Sa" to "Sa", "Su" to "So")
+        } else {
+            openingDays.associateWith { it }
+        },
+        fromPrefix = if (isGerman) "ab" else "from",
+        closed = if (isGerman) "geschlossen" else "closed",
+        open = if (isGerman) "geöffnet" else "open",
+        publicHolidayOpen = if (isGerman) "an Feiertagen geöffnet" else "open on public holidays"
+    )
+}
+
+private fun openingDisplayClauses(value: String): List<String> {
+    val clauses = mutableListOf<String>()
+    for (semicolonPart in value.split(';', limit = Int.MAX_VALUE)) {
+        var current = ""
+        for (commaPart in semicolonPart.split(',', limit = Int.MAX_VALUE)) {
+            val part = commaPart.trim()
+            if (part.isBlank()) continue
+            val startsNewClause = current.isNotBlank() &&
+                openingClauseRegex.matches(part) &&
+                Regex("\\d{1,2}:\\d{2}|\\+|off|closed|open", RegexOption.IGNORE_CASE).containsMatchIn(current)
+            if (startsNewClause) {
+                clauses += current
+                current = part
+            } else {
+                current = if (current.isBlank()) part else "$current,$part"
+            }
+        }
+        if (current.isNotBlank()) clauses += current
+    }
+    return clauses
+}
+
+private fun formatOpeningDisplayClause(value: String, options: OpeningDisplayOptions): String {
+    var result = value.trim()
+    result = result.replace(
+        Regex("""(\d{1,2}:\d{2})\s*-\s*\d{1,2}:\d{2}\+"""),
+        "${options.fromPrefix} $1"
+    )
+    result = result.replace(
+        Regex("""(\d{1,2}:\d{2})\+"""),
+        "${options.fromPrefix} $1"
+    )
+    result = result.replace(Regex("\\b(Mo|Tu|We|Th|Fr|Sa|Su)\\b")) {
+        options.dayLabels[it.value] ?: it.value
+    }
+    result = result.replace(Regex("\\boff\\b", RegexOption.IGNORE_CASE), options.closed)
+    result = result.replace(Regex("\\bclosed\\b", RegexOption.IGNORE_CASE), options.closed)
+    result = result.replace(Regex("\\bopen\\b", RegexOption.IGNORE_CASE), options.open)
+    return result.replace(Regex(",\\s*"), ", ")
+}
+
+private fun formatOpeningDisplayDays(days: Set<String>, options: OpeningDisplayOptions): String {
+    val ordered = openingDays.filter { it in days }
+    val ranges = mutableListOf<String>()
+    var index = 0
+    while (index < ordered.size) {
+        val start = ordered[index]
+        var end = start
+        while (index + 1 < ordered.size && openingDays.indexOf(ordered[index + 1]) == openingDays.indexOf(end) + 1) {
+            index += 1
+            end = ordered[index]
+        }
+        val startLabel = options.dayLabels[start] ?: start
+        val endLabel = options.dayLabels[end] ?: end
+        ranges += if (start == end) startLabel else "$startLabel-$endLabel"
+        index += 1
+    }
+    return ranges.joinToString(", ")
+}
+
+fun formatOpeningHoursForDisplay(
+    openingHours: String?,
+    locale: Locale = Locale.getDefault()
+): String? {
+    val normalized = openingHours?.trim()?.replace(whitespaceRegex, " ").orEmpty()
+    if (normalized.isBlank()) return null
+
+    val options = openingDisplayOptions(locale)
+    val groupedDays = linkedMapOf<String, MutableSet<String>>()
+    val fallbackClauses = mutableListOf<String>()
+    var hasPublicHolidayOpening = false
+
+    for (clause in openingDisplayClauses(normalized)) {
+        val match = openingClauseRegex.find(clause)
+        if (match == null) {
+            fallbackClauses += formatOpeningDisplayClause(clause, options)
+            continue
+        }
+        val selector = parseOpeningSelector(match.groupValues[1])
+        val body = match.groupValues[2].trim()
+        val isClosed = body.matches(Regex("(?i)^(?:off|closed)$"))
+        if (selector.matchesPublicHoliday && !isClosed) {
+            hasPublicHolidayOpening = true
+        }
+        val days = selector.days.orEmpty()
+        if (days.isEmpty() || isClosed) continue
+        val displayBody = formatOpeningDisplayClause(body, options)
+        groupedDays.getOrPut(displayBody) { linkedSetOf() }.addAll(days)
+    }
+
+    val clauses = groupedDays.entries
+        .sortedWith(compareBy({ entry -> openingDays.indexOfFirst { it in entry.value }.takeIf { it >= 0 } ?: openingDays.size }, { it.key }))
+        .map { (body, days) -> "${formatOpeningDisplayDays(days, options)} $body" }
+        .toMutableList()
+    clauses += fallbackClauses
+    if (hasPublicHolidayOpening) clauses += options.publicHolidayOpen
+    return clauses.joinToString("; ")
+}
+
 private fun parseOpeningClause(value: String): OpeningClause? {
     val trimmed = value.trim()
     if (trimmed.isBlank()) return null

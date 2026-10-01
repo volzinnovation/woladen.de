@@ -35,6 +35,7 @@ import de.woladen.android.model.availabilityStatus
 import de.woladen.android.model.availabilityCounts
 import de.woladen.android.model.displayPrice
 import de.woladen.android.model.formatAmenityOpeningHours
+import de.woladen.android.model.formatOpeningHoursForDisplay
 import de.woladen.android.model.liveUpdatedLabel
 import de.woladen.android.model.occupancySummaryLabel
 import de.woladen.android.model.occupancySourceLabel
@@ -543,7 +544,7 @@ internal class WoladenStationDetailScreen(
         feature.displayPrice.takeIf { it.isNotBlank() }?.let {
             rows += Row.Builder().setTitle("Price").addText(it).build()
         }
-        properties.openingHoursDisplay.takeIf { it.isNotBlank() }?.let {
+        formatOpeningHoursForDisplay(properties.openingHoursDisplay)?.let {
             rows += Row.Builder().setTitle("Opening hours").addText(it).build()
         }
         properties.topAmenities(2).takeIf { it.isNotEmpty() }?.let { amenities ->

@@ -46,7 +46,7 @@ android {
         targetSdk = 36
         // Version 15 is the first release artifact built for the Android 16
         // (API 36) Play requirement.
-        versionCode = 15
+        versionCode = 16
         versionName = "1.3.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

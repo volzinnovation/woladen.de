@@ -477,6 +477,191 @@ func woladenNormalizedAmenityQuery(_ value: String) -> String {
     return String(folded.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) })
 }
 
+private struct WoladenOpeningDisplayOptions {
+    let dayLabels: [String: String]
+    let fromPrefix: String
+    let closed: String
+    let open: String
+    let publicHolidayOpen: String
+}
+
+private func woladenOpeningDisplayOptions(locale: Locale) -> WoladenOpeningDisplayOptions {
+    let isGerman = locale.language.languageCode?.identifier.lowercased() == "de"
+    return WoladenOpeningDisplayOptions(
+        dayLabels: isGerman
+            ? ["Mo": "Mo", "Tu": "Di", "We": "Mi", "Th": "Do", "Fr": "Fr", "Sa": "Sa", "Su": "So"]
+            : ["Mo": "Mo", "Tu": "Tu", "We": "We", "Th": "Th", "Fr": "Fr", "Sa": "Sa", "Su": "Su"],
+        fromPrefix: isGerman ? "ab" : "from",
+        closed: isGerman ? "geschlossen" : "closed",
+        open: isGerman ? "geöffnet" : "open",
+        publicHolidayOpen: isGerman ? "an Feiertagen geöffnet" : "open on public holidays"
+    )
+}
+
+private func woladenOpeningDisplaySelectorParts(_ value: String) -> (selector: String, body: String)? {
+    let token = "(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)"
+    let pattern = "^(\(token)(?:\\s*-\\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))?(?:\\s*,\\s*\(token)(?:\\s*-\\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))?)*)\\s+(.+)$"
+    guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
+    let range = NSRange(value.startIndex..<value.endIndex, in: value)
+    guard let match = regex.firstMatch(in: value, range: range), match.numberOfRanges >= 3,
+          let selectorRange = Range(match.range(at: 1), in: value),
+          let bodyRange = Range(match.range(at: 2), in: value) else { return nil }
+    return (
+        String(value[selectorRange]),
+        String(value[bodyRange]).trimmingCharacters(in: .whitespacesAndNewlines)
+    )
+}
+
+private func woladenOpeningDisplayClauses(_ value: String) -> [String] {
+    var clauses: [String] = []
+    for semicolonPart in value.split(separator: ";", omittingEmptySubsequences: false) {
+        var current = ""
+        for commaPart in semicolonPart.split(separator: ",", omittingEmptySubsequences: false) {
+            let part = commaPart.trimmingCharacters(in: .whitespacesAndNewlines)
+            if part.isEmpty { continue }
+            let startsNewClause = !current.isEmpty
+                && woladenOpeningDisplaySelectorParts(part) != nil
+                && current.range(
+                    of: "\\d{1,2}:\\d{2}|\\+|off|closed|open",
+                    options: [.regularExpression, .caseInsensitive]
+                ) != nil
+            if startsNewClause {
+                clauses.append(current)
+                current = part
+            } else {
+                current = current.isEmpty ? part : "\(current),\(part)"
+            }
+        }
+        if !current.isEmpty { clauses.append(current) }
+    }
+    return clauses
+}
+
+private func woladenOpeningDisplayDayLabels(_ value: String, options: WoladenOpeningDisplayOptions) -> String {
+    guard let regex = try? NSRegularExpression(pattern: "\\b(Mo|Tu|We|Th|Fr|Sa|Su)\\b") else {
+        return value
+    }
+    let range = NSRange(value.startIndex..<value.endIndex, in: value)
+    let matches = regex.matches(in: value, range: range)
+    var result = value
+    for match in matches.reversed() {
+        guard let tokenRange = Range(match.range, in: result) else { continue }
+        let token = String(result[tokenRange])
+        result.replaceSubrange(tokenRange, with: options.dayLabels[token] ?? token)
+    }
+    return result
+}
+
+private func woladenOpeningDisplayClause(_ value: String, options: WoladenOpeningDisplayOptions) -> String {
+    var result = value.trimmingCharacters(in: .whitespacesAndNewlines)
+    if let regex = try? NSRegularExpression(
+        pattern: "(\\d{1,2}:\\d{2})\\s*-\\s*\\d{1,2}:\\d{2}\\+"
+    ) {
+        result = regex.stringByReplacingMatches(
+            in: result,
+            range: NSRange(result.startIndex..<result.endIndex, in: result),
+            withTemplate: "\(options.fromPrefix) $1"
+        )
+    }
+    if let regex = try? NSRegularExpression(pattern: "(\\d{1,2}:\\d{2})\\+") {
+        result = regex.stringByReplacingMatches(
+            in: result,
+            range: NSRange(result.startIndex..<result.endIndex, in: result),
+            withTemplate: "\(options.fromPrefix) $1"
+        )
+    }
+    result = woladenOpeningDisplayDayLabels(result, options: options)
+    result = result.replacingOccurrences(
+        of: "\\boff\\b",
+        with: options.closed,
+        options: [.regularExpression, .caseInsensitive]
+    )
+    result = result.replacingOccurrences(
+        of: "\\bclosed\\b",
+        with: options.closed,
+        options: [.regularExpression, .caseInsensitive]
+    )
+    result = result.replacingOccurrences(
+        of: "\\bopen\\b",
+        with: options.open,
+        options: [.regularExpression, .caseInsensitive]
+    )
+    return result.replacingOccurrences(
+        of: ",\\s*",
+        with: ", ",
+        options: .regularExpression
+    )
+}
+
+private func woladenOpeningDisplayDays(_ days: Set<String>, options: WoladenOpeningDisplayOptions) -> String {
+    let ordered = woladenOpeningDayKeys.filter { days.contains($0) }
+    var ranges: [String] = []
+    var index = 0
+    while index < ordered.count {
+        let start = ordered[index]
+        var end = start
+        while index + 1 < ordered.count,
+              let endIndex = woladenOpeningDayKeys.firstIndex(of: end),
+              woladenOpeningDayKeys.firstIndex(of: ordered[index + 1]) == endIndex + 1 {
+            index += 1
+            end = ordered[index]
+        }
+        let startLabel = options.dayLabels[start] ?? start
+        let endLabel = options.dayLabels[end] ?? end
+        ranges.append(start == end ? startLabel : "\(startLabel)-\(endLabel)")
+        index += 1
+    }
+    return ranges.joined(separator: ", ")
+}
+
+func woladenOpeningHoursDisplay(_ openingHours: String?, locale: Locale = .current) -> String? {
+    let normalized = (openingHours ?? "")
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+        .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+    guard !normalized.isEmpty else { return nil }
+
+    let options = woladenOpeningDisplayOptions(locale: locale)
+    var groupedDays: [String: Set<String>] = [:]
+    var bodyDisplayByKey: [String: String] = [:]
+    var fallbackClauses: [String] = []
+    var hasPublicHolidayOpening = false
+
+    for clause in woladenOpeningDisplayClauses(normalized) {
+        guard let parts = woladenOpeningDisplaySelectorParts(clause) else {
+            fallbackClauses.append(woladenOpeningDisplayClause(clause, options: options))
+            continue
+        }
+        let selector = woladenOpeningSelector(parts.selector)
+        let isClosed = parts.body.range(
+            of: "^(?:off|closed)$",
+            options: [.regularExpression, .caseInsensitive]
+        ) != nil
+        if selector.matchesPublicHoliday && !isClosed {
+            hasPublicHolidayOpening = true
+        }
+        guard let days = selector.days, !days.isEmpty, !isClosed else { continue }
+        let body = woladenOpeningDisplayClause(parts.body, options: options)
+        groupedDays[body, default: []].formUnion(days)
+        bodyDisplayByKey[body] = body
+    }
+
+    let clauses = groupedDays.keys
+        .sorted {
+            let lhsDays = groupedDays[$0] ?? []
+            let rhsDays = groupedDays[$1] ?? []
+            let lhs = woladenOpeningDayKeys.firstIndex(where: { lhsDays.contains($0) }) ?? woladenOpeningDayKeys.count
+            let rhs = woladenOpeningDayKeys.firstIndex(where: { rhsDays.contains($0) }) ?? woladenOpeningDayKeys.count
+            return lhs == rhs ? $0 < $1 : lhs < rhs
+        }
+        .map { "\(woladenOpeningDisplayDays(groupedDays[$0] ?? [], options: options)) \(bodyDisplayByKey[$0] ?? $0)" }
+
+    var result = clauses + fallbackClauses
+    if hasPublicHolidayOpening {
+        result.append(options.publicHolidayOpen)
+    }
+    return result.joined(separator: "; ")
+}
+
 private let woladenOpeningDayKeys = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 
 private let woladenOpeningISO3CountryCodes = [

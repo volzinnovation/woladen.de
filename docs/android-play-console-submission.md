@@ -5,7 +5,7 @@ Last reviewed: 2026-09-14
 ## Android 16 target release
 
 The next Android release uses `compileSdk = 36` and `targetSdk = 36` and is
-version `1.3.2` (`versionCode 15`). Verify the generated artifact before
+version `1.3.2` (`versionCode 16`). Verify the generated artifact before
 uploading it to Play Console:
 
 ```bash

@@ -121,6 +121,22 @@ class OpeningHoursTest {
     }
 
     @Test
+    fun openingHoursDisplayMatchesWebScheduleFormatting() {
+        assertEquals(
+            "Mo-So 08:00-20:00",
+            formatOpeningHoursForDisplay("Mo-Su 08:00-20:00; PH off", Locale.GERMAN)
+        )
+        assertEquals(
+            "Di-Do 11:00-14:00, 17:00-22:00",
+            formatOpeningHoursForDisplay("Tu-Th 11:00-14:00,17:00-22:00; Su closed", Locale.GERMAN)
+        )
+        assertEquals(
+            "Mo-So 11:00-23:00; an Feiertagen geöffnet",
+            formatOpeningHoursForDisplay("PH,Mo-Su 11:00-23:00", Locale.GERMAN)
+        )
+    }
+
+    @Test
     fun countryCodeSelectsStationLocalTimeZone() {
         assertEquals(ZoneId.of("Europe/Berlin"), openingTimeZone("DEU"))
         assertEquals(ZoneId.of("Europe/Helsinki"), openingTimeZone("FI"))
