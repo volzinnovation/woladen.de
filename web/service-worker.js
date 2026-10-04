@@ -1,10 +1,10 @@
-const CACHE_NAME = "woladen-shell-20260914-operator-groups2";
+const CACHE_NAME = "woladen-shell-20261004-car-apps1";
 
 const APP_SHELL = [
   "/",
   "/index.html",
   "/styles.css?v=20260825-detail-operator1",
-  "/app-install-promo.js?v=20260620-eu-i18n9",
+  "/app-install-promo.js?v=20261004-car-apps1",
   "/pwa-register.js?v=20260701-pwa1",
   "/app.js?v=20260914-operator-groups2",
   "/station-detail.mjs?v=20260825-detail-operator1",
