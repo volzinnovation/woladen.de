@@ -76,10 +76,11 @@ import {
 } from "./charge-plan.mjs?v=20260717-settings2";
 import {
   formatBundleSourceTitle,
+  stripLeadingCountryCode,
   normalizeBundleSources,
   normalizeMappedCountries,
   LIVE_OPEN_STATIC_SUMMARY_URL,
-} from "./open-static-ui.mjs?v=20260821-live-summary1";
+} from "./open-static-ui.mjs?v=20261019-catalog-info1";
 import {
   getMapKeyboardAction,
   performMapKeyboardAction,
@@ -109,7 +110,7 @@ import {
   populateLanguageSelect,
   setLanguage,
   t,
-} from "./i18n.mjs?v=20260730-afir-dynamic-fields1";
+} from "./i18n.mjs?v=20261019-catalog-info1";
 import { distinctStationOperatorName } from "./station-detail.mjs?v=20260825-detail-operator1";
 
 /**
@@ -4146,7 +4147,7 @@ function compactCountrySourceLabel(source) {
     return t("info.sourceUnknown");
   }
   return code
-    ? label.replace(new RegExp(`^${code}\\s*:?\\s*`, "i"), "").trim() || label
+    ? stripLeadingCountryCode(label, code) || label
     : label;
 }
 

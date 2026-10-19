@@ -298,7 +298,7 @@ const FALLBACK_BUNDLE = {
     dataSourcesTitle: "Data Sources & Licenses",
     loadingSources: "Loading data sources...",
     sourceLoadError: "Data sources could not be loaded.",
-    catalogUpdated: "Catalog updated: {date}{counts}",
+    catalogUpdated: "Static catalog updated: {date}{counts}. Live data updates independently.",
     dataUpdated: "Data updated: {date}{counts}",
     countSuffix: " · {stations} stations · {chargers} charging points",
   },
@@ -580,7 +580,7 @@ async function fetchBundle(language) {
     return FALLBACK_BUNDLE;
   }
   try {
-    const response = await fetch(new URL(`./i18n/${language}.json?v=20260730-afir-dynamic-fields1`, import.meta.url));
+    const response = await fetch(new URL(`./i18n/${language}.json?v=20261019-catalog-info1`, import.meta.url));
     if (!response.ok) {
       return {};
     }

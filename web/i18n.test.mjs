@@ -62,7 +62,7 @@ test("catalog freshness uses the effective catalog timestamp and explicit wordin
   assert.match(appJs, /info\.catalogUpdated/);
 
   const fallback = fallbackBundle();
-  assert.equal(fallback.info.catalogUpdated, "Catalog updated: {date}{counts}");
+  assert.equal(fallback.info.catalogUpdated, "Static catalog updated: {date}{counts}. Live data updates independently.");
   const bundleFiles = fs
     .readdirSync(new URL("./i18n", import.meta.url))
     .filter((filename) => filename.endsWith(".json"));

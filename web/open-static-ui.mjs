@@ -44,7 +44,7 @@ function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function stripLeadingCountryCode(label, countryCode) {
+export function stripLeadingCountryCode(label, countryCode) {
   if (!label || !countryCode) {
     return label;
   }

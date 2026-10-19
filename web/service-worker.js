@@ -1,4 +1,4 @@
-const CACHE_NAME = "woladen-shell-20261004-car-apps1";
+const CACHE_NAME = "woladen-shell-20261019-catalog-info1";
 
 const APP_SHELL = [
   "/",
@@ -6,7 +6,7 @@ const APP_SHELL = [
   "/styles.css?v=20260825-detail-operator1",
   "/app-install-promo.js?v=20261004-car-apps1",
   "/pwa-register.js?v=20260701-pwa1",
-  "/app.js?v=20260914-operator-groups2",
+  "/app.js?v=20261019-catalog-info1",
   "/station-detail.mjs?v=20260825-detail-operator1",
   "/filtering.mjs?v=20260914-operator-groups2",
   "/filter-settings.mjs?v=20260626-routing-web1",
@@ -17,11 +17,11 @@ const APP_SHELL = [
   "/geocoding.mjs?v=20260618-commercial-merge",
   "/routing.mjs?v=20260901-operator-groups1",
   "/charge-plan.mjs?v=20260717-settings2",
-  "/open-static-ui.mjs?v=20260821-live-summary1",
+  "/open-static-ui.mjs?v=20261019-catalog-info1",
   "/map-keyboard.mjs?v=20260618-keyboard-restore",
   "/rating.mjs",
   "/note.mjs",
-  "/i18n.mjs?v=20260730-afir-dynamic-fields1",
+  "/i18n.mjs?v=20261019-catalog-info1",
   "/styles.css",
   "/app.js",
   "/config.js",

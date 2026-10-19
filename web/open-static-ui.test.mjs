@@ -8,6 +8,7 @@ import {
   normalizeBundleSources,
   normalizeMappedCountries,
   openStaticSummaryPaths,
+  stripLeadingCountryCode,
 } from "./open-static-ui.mjs";
 
 test("uses only the live-eu bundle summary", () => {
@@ -65,4 +66,13 @@ test("normalizes source rows and formats license review status", () => {
     "Quellbedingungen vor Veröffentlichung im Human Review (2026-05-03)",
   );
   assert.equal(formatLicenseStatus(sources[1].license), "ODbL 1.0");
+});
+
+
+test("country prefixes require a delimiter and do not truncate source names or identifiers", () => {
+  assert.equal(stripLeadingCountryCode("CH BFE Ladestationen", "CH"), "BFE Ladestationen");
+  assert.equal(stripLeadingCountryCode("FI: Digitraffic", "FI"), "Digitraffic");
+  assert.equal(stripLeadingCountryCode("ChargePoint", "CH"), "ChargePoint");
+  assert.equal(stripLeadingCountryCode("ch_bfe_ladestationen_static", "CH"), "ch_bfe_ladestationen_static");
+  assert.equal(stripLeadingCountryCode("nl_ndw_dotnl_ocpi_locations", "NL"), "nl_ndw_dotnl_ocpi_locations");
 });

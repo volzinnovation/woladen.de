@@ -225,7 +225,7 @@
     "dataSourcesTitle": "Datenquellen & Lizenzen",
     "loadingSources": "Lade Datenquellen...",
     "sourceLoadError": "Datenquellen konnten nicht geladen werden.",
-    "catalogUpdated": "Katalog aktualisiert: {date}{counts}",
+    "catalogUpdated": "Statischer Katalog aktualisiert: {date}{counts}. Live-Daten werden unabhängig davon aktualisiert.",
     "dataUpdated": "Datenstand: {date}{counts}",
     "countSuffix": " · {stations} Stationen · {chargers} Ladepunkte"
   },
