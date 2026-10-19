@@ -6,6 +6,21 @@ export function openStaticSummaryPaths() {
   return [LIVE_OPEN_STATIC_SUMMARY_URL];
 }
 
+export function normalizeRetainedCountries(summaryData) {
+  const rows = Array.isArray(summaryData?.country_freshness)
+    ? summaryData.country_freshness
+    : [];
+  return rows
+    .filter((row) => row?.status === "reused_due_to_source_failure")
+    .map((row) => ({
+      countryCode: normalizeCode(row.country_code),
+      generatedAt: row.original_generated_at || row.generated_at || "",
+    }))
+    .filter((row) => /^[A-Z]{2}$/.test(row.countryCode) &&
+      typeof row.generatedAt === "string" && Number.isFinite(Date.parse(row.generatedAt)))
+    .sort((left, right) => left.countryCode.localeCompare(right.countryCode));
+}
+
 function normalizeCode(value) {
   return String(value || "").trim().toUpperCase();
 }

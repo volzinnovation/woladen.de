@@ -226,6 +226,8 @@
     "loadingSources": "Lade Datenquellen...",
     "sourceLoadError": "Datenquellen konnten nicht geladen werden.",
     "catalogUpdated": "Statischer Katalog aktualisiert: {date}{counts}. Live-Daten werden unabhängig davon aktualisiert.",
+    "catalogAssembled": "Statischer Katalog zusammengestellt: {date}{counts}. Live-Daten werden unabhängig davon aktualisiert.",
+    "countryRetained": "{country}: Statische Daten vom {date} beibehalten, weil die Quellenaktualisierung nicht verfügbar war.",
     "dataUpdated": "Datenstand: {date}{counts}",
     "countSuffix": " · {stations} Stationen · {chargers} Ladepunkte"
   },

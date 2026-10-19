@@ -79,8 +79,9 @@ import {
   stripLeadingCountryCode,
   normalizeBundleSources,
   normalizeMappedCountries,
+  normalizeRetainedCountries,
   LIVE_OPEN_STATIC_SUMMARY_URL,
-} from "./open-static-ui.mjs?v=20261019-catalog-info1";
+} from "./open-static-ui.mjs?v=20261019-catalog-info2";
 import {
   getMapKeyboardAction,
   performMapKeyboardAction,
@@ -110,7 +111,7 @@ import {
   populateLanguageSelect,
   setLanguage,
   t,
-} from "./i18n.mjs?v=20261019-catalog-info1";
+} from "./i18n.mjs?v=20261019-catalog-info2";
 import { distinctStationOperatorName } from "./station-detail.mjs?v=20260825-detail-operator1";
 
 /**
@@ -4090,7 +4091,8 @@ function setAppMeta(openStaticSummaryData) {
     openStaticSummaryData?.catalog_updated_at ||
     openStaticSummaryData?.generated_at ||
     null;
-  const generatedAt = catalogUpdatedAt;
+  const assembledAt = openStaticSummaryData?.assembled_at || null;
+  const generatedAt = assembledAt || catalogUpdatedAt;
 
   if (els.meta && generatedAt) {
     const date = formatDateTime(generatedAt);
@@ -4102,8 +4104,15 @@ function setAppMeta(openStaticSummaryData) {
           chargers: formatInteger(chargerTotal),
         })
       : "";
-    const freshnessKey = catalogUpdatedAt ? "info.catalogUpdated" : "info.dataUpdated";
-    els.meta.textContent = t(freshnessKey, { date, counts: countSuffix });
+    const freshnessKey = assembledAt
+      ? "info.catalogAssembled"
+      : catalogUpdatedAt ? "info.catalogUpdated" : "info.dataUpdated";
+    const retainedCountryNotes = normalizeRetainedCountries(openStaticSummaryData).map((country) =>
+      t("info.countryRetained", {
+        country: formatCountryName(country.countryCode),
+        date: formatDateTime(country.generatedAt),
+      }));
+    els.meta.textContent = [t(freshnessKey, { date, counts: countSuffix }), ...retainedCountryNotes].join(" ");
   }
   renderBundleCounts(openStaticSummaryData);
   renderMappedCountries(openStaticSummaryData);

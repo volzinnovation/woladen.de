@@ -7,6 +7,7 @@ import {
   formatLicenseStatus,
   normalizeBundleSources,
   normalizeMappedCountries,
+  normalizeRetainedCountries,
   openStaticSummaryPaths,
   stripLeadingCountryCode,
 } from "./open-static-ui.mjs";
@@ -75,4 +76,25 @@ test("country prefixes require a delimiter and do not truncate source names or i
   assert.equal(stripLeadingCountryCode("ChargePoint", "CH"), "ChargePoint");
   assert.equal(stripLeadingCountryCode("ch_bfe_ladestationen_static", "CH"), "ch_bfe_ladestationen_static");
   assert.equal(stripLeadingCountryCode("nl_ndw_dotnl_ocpi_locations", "NL"), "nl_ndw_dotnl_ocpi_locations");
+});
+
+
+test("retained country freshness uses its original date independently of assembly and live data", () => {
+  const rows = normalizeRetainedCountries({
+    assembled_at: "2026-10-19T21:00:00Z",
+    catalog_updated_at: "2026-10-19T21:00:00Z",
+    country_freshness: [
+      { country_code: "FR", status: "fresh", generated_at: "2026-10-19T21:00:00Z" },
+      { country_code: "BE", status: "reused_due_to_source_failure", original_generated_at: "2026-08-25T15:06:03+00:00", generated_at: "2026-10-19T21:00:00Z" },
+    ],
+  });
+  assert.deepEqual(rows, [{ countryCode: "BE", generatedAt: "2026-08-25T15:06:03+00:00" }]);
+});
+
+test("missing retained dates are not replaced with assembly time", () => {
+  assert.deepEqual(normalizeRetainedCountries({
+    assembled_at: "2026-10-19T21:00:00Z",
+    country_freshness: [{ country_code: "BE", status: "reused_due_to_source_failure" }],
+  }), []);
+  assert.deepEqual(normalizeRetainedCountries({ generated_at: "2026-08-25T15:06:03Z" }), []);
 });

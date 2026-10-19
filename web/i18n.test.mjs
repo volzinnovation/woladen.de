@@ -75,6 +75,17 @@ test("catalog freshness uses the effective catalog timestamp and explicit wordin
   }
 });
 
+test("Info distinguishes assembly from retained country dates", () => {
+  const appJs = readText(new URL("./app.js", import.meta.url));
+  assert.match(appJs, /openStaticSummaryData\?\.assembled_at/);
+  assert.match(appJs, /normalizeRetainedCountries\(openStaticSummaryData\)/);
+  assert.match(appJs, /info\.countryRetained/);
+  const fallback = fallbackBundle();
+  assert.equal(fallback.info.catalogAssembled, "Static catalog assembled: {date}{counts}. Live data updates independently.");
+  assert.ok(fallback.info.countryRetained.includes("{country}"));
+  assert.ok(fallback.info.countryRetained.includes("{date}"));
+});
+
 test("customer station labels prefer station name and fall back to operator", () => {
   const appJs = readText(new URL("./app.js", import.meta.url));
   const helper = appJs.slice(

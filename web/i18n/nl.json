@@ -179,6 +179,8 @@
     "loadingSources": "Gegevensbronnen laden...",
     "sourceLoadError": "Gegevensbronnen konden niet worden geladen.",
     "catalogUpdated": "Catalogus bijgewerkt: {date}{counts}",
+    "catalogAssembled": "Statische catalogus samengesteld: {date}{counts}. Livegegevens worden onafhankelijk bijgewerkt.",
+    "countryRetained": "{country}: statische gegevens van {date} behouden omdat de bron niet kon worden vernieuwd.",
     "dataUpdated": "Gegevens bijgewerkt: {date}{counts}",
     "countSuffix": " · {stations} stations · {chargers} laadpunten"
   },

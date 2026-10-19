@@ -299,6 +299,8 @@ const FALLBACK_BUNDLE = {
     loadingSources: "Loading data sources...",
     sourceLoadError: "Data sources could not be loaded.",
     catalogUpdated: "Static catalog updated: {date}{counts}. Live data updates independently.",
+    catalogAssembled: "Static catalog assembled: {date}{counts}. Live data updates independently.",
+    countryRetained: "{country}: static data retained from {date} because the source refresh was unavailable.",
     dataUpdated: "Data updated: {date}{counts}",
     countSuffix: " · {stations} stations · {chargers} charging points",
   },
