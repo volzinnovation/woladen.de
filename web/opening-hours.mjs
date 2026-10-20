@@ -25,6 +25,8 @@ const DISPLAY_OPTIONS_BY_LANGUAGE = {
     closed: "geschlossen",
     open: "geöffnet",
     publicHolidayOpen: "an Feiertagen geöffnet",
+    exceptionPrefix: "Ausnahmen",
+    partialHours: "Einige Öffnungszeiten sind unvollständig oder fehlerhaft",
   },
   default: {
     dayLabels: ENGLISH_DAY_LABELS,
@@ -32,6 +34,8 @@ const DISPLAY_OPTIONS_BY_LANGUAGE = {
     closed: "closed",
     open: "open",
     publicHolidayOpen: "open on public holidays",
+    exceptionPrefix: "Exceptions",
+    partialHours: "Some opening hours are incomplete or invalid",
   },
 };
 const WEEKDAY_TO_KEY = {
@@ -138,6 +142,128 @@ export function formatOpeningHoursForDisplay(openingHours, locale = "en") {
   }
 
   return clauses.join("; ");
+}
+
+export function formatStationOpeningHoursForDisplay(openingHours, locale = "en") {
+  const hours = parseOcpiHours(openingHours);
+  if (hours === null) return formatOpeningHoursForDisplay(openingHours, locale);
+
+  const options = displayOptionsForLocale(locale);
+  const parts = [];
+  let anomaly = hours.anomaly;
+  if (hours.twentyfourseven) {
+    parts.push("24/7");
+    // OCPI regular_hours only applies when twentyfourseven is false.
+    anomaly ||= hours.regularHours.length > 0;
+  } else {
+    const grouped = new Map();
+    const seen = new Set();
+    const validPeriods = [];
+    for (const period of hours.regularHours) {
+      const normalized = normalizeOcpiRegularPeriod(period);
+      if (!normalized) {
+        anomaly = true;
+        continue;
+      }
+      if (seen.has(normalized.key)) continue;
+      seen.add(normalized.key);
+      const day = DAY_KEYS[normalized.weekday - 1];
+      validPeriods.push({ ...normalized, day });
+    }
+    const overlapping = new Set();
+    for (let first = 0; first < validPeriods.length; first += 1) {
+      for (let second = first + 1; second < validPeriods.length; second += 1) {
+        const a = validPeriods[first];
+        const b = validPeriods[second];
+        if (a.day === b.day && a.begin < b.end && b.begin < a.end) {
+          overlapping.add(first);
+          overlapping.add(second);
+        }
+      }
+    }
+    if (overlapping.size > 0) anomaly = true;
+    validPeriods.forEach((period, index) => {
+      if (overlapping.has(index)) return;
+      if (!grouped.has(period.timeRange)) grouped.set(period.timeRange, new Set());
+      grouped.get(period.timeRange).add(period.day);
+    });
+    const regular = Array.from(grouped, ([timeRange, days]) =>
+      `${formatDisplayDays(days, options)} ${timeRange}`,
+    ).filter(Boolean);
+    if (regular.length === 0) anomaly = true;
+    parts.push(...regular);
+  }
+
+  const openings = [];
+  const closings = [];
+  for (const [periods, destination] of [
+    [hours.exceptionalOpenings, openings],
+    [hours.exceptionalClosings, closings],
+  ]) {
+    for (const period of periods) {
+      const parsed = parseOcpiException(period);
+      if (!parsed) {
+        anomaly = true;
+        continue;
+      }
+      destination.push(parsed);
+    }
+  }
+  const conflictingOpenings = openings.filter((opening) => closings.some((closing) =>
+    opening.begin.instant < closing.end.instant && closing.begin.instant < opening.end.instant,
+  ));
+  if (conflictingOpenings.length > 0) anomaly = true;
+  const exceptions = [
+    ...openings.filter((opening) => !conflictingOpenings.includes(opening))
+      .map((opening) => `${formatOcpiException(opening, locale)}, ${options.open}`),
+    ...closings.map((closing) => `${formatOcpiException(closing, locale)}, ${options.closed}`),
+  ];
+  if (exceptions.length > 0) {
+    parts.push(`${options.exceptionPrefix}: ${exceptions.join("; ")}`);
+  }
+  if (anomaly) parts.push(options.partialHours);
+  return parts.join("; ");
+}
+
+function parseOcpiException(period) {
+  if (!period || typeof period !== "object" || Array.isArray(period)) return null;
+  const begin = parseOcpiDateTime(period.period_begin);
+  const end = parseOcpiDateTime(period.period_end);
+  if (!begin || !end || end.instant <= begin.instant) return null;
+  return { begin, end };
+}
+
+function formatOcpiException(period, locale) {
+  const parsed = period?.begin ? period : parseOcpiException(period);
+  if (!parsed) return "";
+  const { begin, end } = parsed;
+  const language = String(locale || "en").toLowerCase().split("-")[0];
+  const dateFormatter = new Intl.DateTimeFormat(language, {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+  });
+  const beginDate = dateFormatter.format(new Date(Date.UTC(begin.year, begin.month - 1, begin.day)));
+  const endDate = dateFormatter.format(new Date(Date.UTC(end.year, end.month - 1, end.day)));
+  const date = beginDate === endDate ? beginDate : `${beginDate} – ${endDate}`;
+  const offset = begin.zone === end.zone ? ` (${begin.zone})` : ` (${begin.zone} to ${end.zone})`;
+  return `${date}, ${begin.time}–${end.time}${offset}`;
+}
+
+function parseOcpiDateTime(value) {
+  if (typeof value !== "string") return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})T((?:[01]\d|2[0-3])):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?(Z|[+-](?:0\d|1\d|2[0-3]):[0-5]\d)$/.exec(value);
+  if (!match) return null;
+  const [, yearText, monthText, dayText, hour, minute, zoneToken] = match;
+  const instant = Date.parse(value);
+  if (!Number.isFinite(instant)) return null;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const checkDate = new Date(Date.UTC(year, month - 1, day));
+  if (checkDate.getUTCFullYear() !== year || checkDate.getUTCMonth() !== month - 1 || checkDate.getUTCDate() !== day) {
+    return null;
+  }
+  const zone = zoneToken === "Z" ? "UTC" : `UTC${zoneToken}`;
+  return { instant, year, month, day, time: `${hour}:${minute}`, zone };
 }
 
 export function formatOpeningHoursForGermanDisplay(openingHours) {
@@ -281,6 +407,77 @@ function normalizeOpeningHours(value) {
   return String(value || "")
     .trim()
     .replace(/\s+/g, " ");
+}
+
+function parseOcpiHours(value) {
+  let schedule = value;
+  if (typeof schedule === "string" && /^\s*\{/.test(schedule)) {
+    try {
+      schedule = JSON.parse(schedule);
+    } catch {
+      return { anomaly: true, regularHours: [], exceptionalOpenings: [], exceptionalClosings: [] };
+    }
+  }
+  if (typeof value === "string" && /^\s*[\[{]/.test(value) &&
+      (!schedule || typeof schedule !== "object" || Array.isArray(schedule))) {
+    return { anomaly: true, regularHours: [], exceptionalOpenings: [], exceptionalClosings: [] };
+  }
+  if (!schedule || typeof schedule !== "object" || Array.isArray(schedule)) {
+    return null;
+  }
+  const hasOcpiKeys = ["twentyfourseven", "regular_hours", "exceptional_openings", "exceptional_closings"]
+    .some((key) => Object.hasOwn(schedule, key));
+  if (!hasOcpiKeys) {
+    return typeof value === "object" || (typeof value === "string" && /^\s*\{/.test(value))
+      ? { anomaly: true, regularHours: [], exceptionalOpenings: [], exceptionalClosings: [] }
+      : null;
+  }
+
+  const regularHours = schedule.regular_hours;
+  const exceptionalOpenings = schedule.exceptional_openings;
+  const exceptionalClosings = schedule.exceptional_closings;
+  const anomaly = typeof schedule.twentyfourseven !== "boolean" ||
+    (regularHours !== undefined && !Array.isArray(regularHours)) ||
+    (exceptionalOpenings !== undefined && !Array.isArray(exceptionalOpenings)) ||
+    (exceptionalClosings !== undefined && !Array.isArray(exceptionalClosings)) ||
+    (schedule.twentyfourseven !== true && (!Array.isArray(regularHours) || regularHours.length === 0));
+  return {
+    twentyfourseven: schedule.twentyfourseven === true,
+    regularHours: Array.isArray(regularHours) ? regularHours : [],
+    exceptionalOpenings: Array.isArray(exceptionalOpenings) ? exceptionalOpenings : [],
+    exceptionalClosings: Array.isArray(exceptionalClosings) ? exceptionalClosings : [],
+    anomaly,
+  };
+}
+
+function normalizeOcpiRegularPeriod(period) {
+  if (!period || typeof period !== "object" || Array.isArray(period)) return null;
+  const weekday = period.weekday;
+  const begin = period.period_begin;
+  const end = period.period_end;
+  if (!Number.isInteger(weekday) || weekday < 1 || weekday > 7) return null;
+  if (!isOcpiTime(begin) || !isOcpiTime(end)) return null;
+  const beginMinutes = ocpiMinutes(begin);
+  const endMinutes = ocpiMinutes(end);
+  // OCPI RegularHours uses local wall-clock time and requires period_end later
+  // than period_begin. Overnight or timezone-decorated values are anomalies.
+  if (endMinutes <= beginMinutes) return null;
+  return {
+    weekday,
+    begin: beginMinutes,
+    end: endMinutes,
+    timeRange: `${begin}-${end}`,
+    key: `${weekday}:${begin}-${end}`,
+  };
+}
+
+function isOcpiTime(value) {
+  return typeof value === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+function ocpiMinutes(value) {
+  const [hours, minutes] = value.split(":").map(Number);
+  return hours * 60 + minutes;
 }
 
 function parseMinute(value) {

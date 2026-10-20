@@ -4,6 +4,7 @@ import {
   normalizeLiveStationId,
   resolveLiveApiBaseUrl,
 } from "./live-api.mjs?v=20260806-station-query1";
+import { formatStationOpeningHoursForDisplay } from "./opening-hours.mjs?v=20261020-ocpi-hours1";
 
 const AMENITY_LABELS = {
   bakery: "Bakery",
@@ -318,6 +319,10 @@ function renderStation(payload, stationId) {
     ? `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`
     : "Location available in the web app";
   const appUrl = `/?station=${encodeURIComponent(stationId)}`;
+  const openingHours = formatStationOpeningHoursForDisplay(
+    station.opening_hours,
+    document.documentElement.lang || navigator.language || "en",
+  );
   const googleUrl = Number.isFinite(latitude) && Number.isFinite(longitude)
     ? `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`
     : "#";
@@ -335,7 +340,7 @@ function renderStation(payload, stationId) {
   highlights.append(createChip("⚡", `${formatPower(station.max_power_kw)} max`));
   highlights.append(createChip("🔌", `${integer(station.charger_count || station.charging_points_count, 1)} charging points`));
   if (firstText(station.price_display)) highlights.append(createChip("€", station.price_display));
-  if (firstText(station.opening_hours)) highlights.append(createChip("🕒", station.opening_hours));
+  if (openingHours) highlights.append(createChip("🕒", openingHours));
   if ((station.green_energy ?? station.green_energy_display) === true) {
     highlights.append(createChip("♻", "Green energy"));
   }
@@ -357,7 +362,7 @@ function renderStation(payload, stationId) {
   appendDetailRow(details, "Sockets", station.connector_count || station.charger_count);
   appendDetailRow(details, "Payment", station.payment_methods);
   appendDetailRow(details, "Access", station.auth_methods);
-  appendDetailRow(details, "Opening hours", station.opening_hours);
+  appendDetailRow(details, "Opening hours", openingHours);
   appendDetailRow(details, "Helpdesk", station.helpdesk_phone);
 
   const source = firstText(station.source_uid, station.provider_uid);

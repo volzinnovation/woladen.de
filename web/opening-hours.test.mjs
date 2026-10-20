@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   evaluateOpeningHours,
   formatOpeningHoursForGermanDisplay,
+  formatStationOpeningHoursForDisplay,
   getGermanNowParts,
   hasOpenAmenity,
   isGermanNationalPublicHoliday,
@@ -134,6 +135,78 @@ test("formats OSM opening hours with German labels for display", () => {
   assert.equal(
     formatOpeningHoursForGermanDisplay("Mo,Tu,Fr 17:00-18:00+; We off; Th 16:00-18:00+; Sa,Su 10:00-18:00+"),
     "Mo-Di, Fr ab 17:00; Do ab 16:00; Sa-So ab 10:00",
+  );
+});
+
+test("formats OCPI Hours opening times as grouped weekday schedules", () => {
+  const punHours = JSON.stringify({
+    exceptional_closings: [],
+    exceptional_openings: [],
+    regular_hours: [
+      { period_begin: "06:00", period_end: "18:00", weekday: 5 },
+      { period_begin: "06:00", period_end: "18:00", weekday: 4 },
+      { period_begin: "06:00", period_end: "18:00", weekday: 3 },
+      { period_begin: "06:00", period_end: "18:00", weekday: 2 },
+      { period_begin: "06:00", period_end: "18:00", weekday: 1 },
+    ],
+    twentyfourseven: false,
+  });
+
+  assert.equal(
+    formatStationOpeningHoursForDisplay(punHours, "de"),
+    "Mo-Fr 06:00-18:00",
+  );
+});
+
+test("formats OCPI 24/7 hours and dated exceptions", () => {
+  assert.equal(
+    formatStationOpeningHoursForDisplay(JSON.stringify({
+      twentyfourseven: true,
+      regular_hours: [],
+      exceptional_openings: [],
+      exceptional_closings: [{
+        period_begin: "2026-12-25T03:00:00Z",
+        period_end: "2026-12-25T05:00:00Z",
+      }],
+    }), "en"),
+    "24/7; Exceptions: Dec 25, 2026, 03:00–05:00 (UTC), closed",
+  );
+});
+
+test("does not expose malformed or unsupported JSON schedules", () => {
+  assert.equal(
+    formatStationOpeningHoursForDisplay('{"twentyfourseven":false,"regular_hours":[{"weekday":1,"period_begin":"18:00","period_end":"06:00"}]}', "en"),
+    "Some opening hours are incomplete or invalid",
+  );
+  assert.equal(
+    formatStationOpeningHoursForDisplay('{"operatingHours":{"unknown":true}}', "en"),
+    "Some opening hours are incomplete or invalid",
+  );
+  assert.equal(
+    formatStationOpeningHoursForDisplay({ operatingHours: { facOpenAllHours: {} } }, "en"),
+    "Some opening hours are incomplete or invalid",
+  );
+});
+
+test("suppresses overlapping regular periods and lets exceptional closings win", () => {
+  assert.equal(
+    formatStationOpeningHoursForDisplay(JSON.stringify({
+      twentyfourseven: false,
+      regular_hours: [
+        { weekday: 1, period_begin: "08:00", period_end: "12:00" },
+        { weekday: 1, period_begin: "11:00", period_end: "13:00" },
+        { weekday: 2, period_begin: "08:00", period_end: "12:00" },
+      ],
+      exceptional_openings: [{
+        period_begin: "2026-12-25T03:00:00Z",
+        period_end: "2026-12-25T05:00:00Z",
+      }],
+      exceptional_closings: [{
+        period_begin: "2026-12-25T04:00:00Z",
+        period_end: "2026-12-25T06:00:00Z",
+      }],
+    }), "en"),
+    "Tu 08:00-12:00; Exceptions: Dec 25, 2026, 04:00–06:00 (UTC), closed; Some opening hours are incomplete or invalid",
   );
 });
 

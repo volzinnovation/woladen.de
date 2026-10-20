@@ -31,8 +31,9 @@ import {
 } from "./favorite-metadata.mjs?v=20260626-favorites-web1";
 import {
   formatOpeningHoursForDisplay,
+  formatStationOpeningHoursForDisplay,
   getAmenityOpenStatus,
-} from "./opening-hours.mjs?v=20260620-i18n";
+} from "./opening-hours.mjs?v=20261020-ocpi-hours1";
 import {
   LOCATION_ERROR_PERMISSION_DENIED,
   LOCATION_ERROR_UNKNOWN,
@@ -6718,7 +6719,7 @@ function populateDetailContent(feature, liveDetail = null) {
   }
 
   const priceDisplay = getDisplayPrice(p, liveDetail);
-  const openingHoursDisplay = formatOpeningHoursForDisplay(p.opening_hours_display, getLocale());
+  const openingHoursDisplay = formatStationOpeningHoursForDisplay(p.opening_hours_display, getLocale());
   const showPower = Boolean(powerDisplay);
   const showOccupancy = Boolean(occupancySummary);
   const showPrice = Boolean(priceDisplay);
