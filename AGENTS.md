@@ -1,5 +1,7 @@
 # AGENTS.md
 
+For repository ownership, shared services and models, see the [StreetShots portfolio guide](https://github.com/volzinnovation/opensign-core/blob/HEAD/docs/STREETSHOTS_PORTFOLIO.md). In sibling checkouts, open `../opensign-core/docs/STREETSHOTS_PORTFOLIO.md`.
+
 This file is the single operational guide for coding agents working in this
 repository.
 
