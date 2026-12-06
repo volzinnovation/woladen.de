@@ -139,6 +139,7 @@
     "countriesTitle": "Huidige landendekking",
     "country": "Land",
     "stations": "Stations",
+    "chargingPoints": "Laadpunten",
     "source": "Gegevensbron",
     "loadingCountries": "Landen laden...",
     "countryLoadError": "Landendekking kon niet worden geladen.",

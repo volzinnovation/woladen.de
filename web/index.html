@@ -115,7 +115,7 @@
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
       crossorigin=""
     />
-    <link rel="stylesheet" href="./styles.css?v=20260825-detail-operator1" />
+    <link rel="stylesheet" href="./styles.css?v=20261201-country-counts1" />
   </head>
   <body>
     <div id="app" class="app-shell">
@@ -622,18 +622,20 @@
                   <col class="country-name-col" />
                   <col class="country-code-col" />
                   <col class="country-stations-col" />
+                  <col class="country-chargers-col" />
                   <col class="country-source-col" />
                 </colgroup>
                 <thead>
                   <tr>
                     <th colspan="2" scope="colgroup" data-i18n="info.country">Country</th>
                     <th scope="col" class="station-count" data-i18n="info.stations">Stations</th>
+                    <th scope="col" class="charger-count" data-i18n="info.chargingPoints">Charging points</th>
                     <th scope="col" class="country-source" data-i18n="info.source">Data source</th>
                   </tr>
                 </thead>
                 <tbody id="mapped-country-list">
                   <tr>
-                    <td colspan="4" data-i18n="info.loadingCountries">Loading countries...</td>
+                    <td colspan="5" data-i18n="info.loadingCountries">Loading countries...</td>
                   </tr>
                 </tbody>
               </table>
@@ -1289,6 +1291,6 @@
     ></script>
     <script src="./app-install-promo.js?v=20261004-car-apps1"></script>
     <script src="./pwa-register.js?v=20260701-pwa1"></script>
-    <script src="./app.js?v=20261020-opening-hours1" type="module"></script>
+    <script src="./app.js?v=20261201-country-counts1" type="module"></script>
   </body>
 </html>

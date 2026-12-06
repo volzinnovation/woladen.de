@@ -3129,7 +3129,7 @@ input[type="text"]::placeholder {
 
 .country-table tr {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 4.5rem 7.5rem minmax(10rem, 1fr);
+  grid-template-columns: minmax(0, 1.1fr) 3.2rem 5.5rem 7rem minmax(8rem, 1fr);
   column-gap: 0.5rem;
   align-items: baseline;
   width: 100%;
@@ -3160,18 +3160,27 @@ input[type="text"]::placeholder {
   white-space: nowrap;
 }
 
-.country-table th.station-count,
-.country-table td.station-count {
+.country-table .station-count {
   grid-column: 3;
-  padding-right: 0.35rem;
-  text-align: right !important;
-  white-space: nowrap;
+}
+
+.country-table .charger-count {
+  grid-column: 4;
+}
+
+.country-table :is(.station-count, .charger-count) {
+  text-align: right;
+  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
+}
+
+.country-table td[colspan] {
+  grid-column: 1 / -1;
 }
 
 .country-table th.country-source,
 .country-table td.country-source {
-  grid-column: 4;
+  grid-column: 5;
   min-width: 0;
 }
 
@@ -4108,7 +4117,7 @@ select:focus-visible {
   }
 
   .country-table tr {
-    grid-template-columns: minmax(0, 1fr) 3.7rem 6.4rem;
+    grid-template-columns: minmax(0, 1fr) 2.4rem minmax(4.3rem, 0.65fr) minmax(4.8rem, 0.85fr);
     column-gap: 0.25rem;
   }
 

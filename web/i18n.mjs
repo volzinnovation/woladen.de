@@ -259,6 +259,7 @@ const FALLBACK_BUNDLE = {
     countriesTitle: "Current country coverage",
     country: "Country",
     stations: "Stations",
+    chargingPoints: "Charging points",
     source: "Data source",
     loadingCountries: "Loading countries...",
     countryLoadError: "Country coverage could not be loaded.",

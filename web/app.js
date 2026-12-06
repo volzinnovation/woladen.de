@@ -1717,11 +1717,10 @@ async function loadData() {
     ]);
     populateOperators();
     if (summaryResult.status === "rejected") {
-      throw summaryResult.reason;
+      console.warn("Failed to load open static catalogue summary", summaryResult.reason);
     }
-    const openStaticSummaryData = summaryResult.value;
-    state.data.openStaticSummaryData = openStaticSummaryData;
-    setAppMeta(openStaticSummaryData);
+    state.data.openStaticSummaryData = summaryResult.status === "fulfilled" ? summaryResult.value : null;
+    setAppMeta(state.data.openStaticSummaryData);
     renderAmenityFilters(); // Render dynamic amenity filters
     await syncLocationPermissionState();
 
@@ -4236,7 +4235,8 @@ function renderMappedCountries(openStaticSummaryData) {
   if (!displayCountries.length) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 4;
+    cell.colSpan = 5;
+    cell.dataset.i18n = "info.countryLoadError";
     cell.textContent = t("info.countryLoadError");
     row.appendChild(cell);
     container.appendChild(row);
@@ -4246,16 +4246,19 @@ function renderMappedCountries(openStaticSummaryData) {
     const row = document.createElement("tr");
     const name = document.createElement("td");
     const code = document.createElement("td");
-    const count = document.createElement("td");
+    const stations = document.createElement("td");
+    const chargers = document.createElement("td");
     const source = document.createElement("td");
     name.textContent = formatCountryName(country.code, country.name);
     code.textContent = country.code ? `(${country.code})` : "";
     code.className = "country-code";
-    count.className = "station-count";
-    count.textContent = formatInteger(country.stationCount) || "...";
+    stations.className = "station-count";
+    stations.textContent = formatInteger(country.stationCount) || "0";
+    chargers.className = "charger-count";
+    chargers.textContent = formatInteger(country.chargerCount) || "0";
     source.className = "country-source";
     appendCountrySourceLinks(source, country.code, sourcesByCode);
-    row.append(name, code, count, source);
+    row.append(name, code, stations, chargers, source);
     container.appendChild(row);
   });
 }

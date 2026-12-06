@@ -79,6 +79,7 @@
     "countriesTitle": "Nykyinen maapeitto",
     "country": "Maa",
     "stations": "Asemat",
+    "chargingPoints": "Latauspisteet",
     "loadingCountries": "Ladataan maita...",
     "dataSourcesTitle": "Tietolähteet ja lisenssit",
     "source": "Tietolähde",

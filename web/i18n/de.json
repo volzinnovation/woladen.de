@@ -186,6 +186,7 @@
     "countriesTitle": "Aktuelle Länderabdeckung",
     "country": "Land",
     "stations": "Stationen",
+    "chargingPoints": "Ladepunkte",
     "source": "Datenquelle",
     "loadingCountries": "Lade Länder...",
     "countryLoadError": "Länderabdeckung konnte nicht geladen werden.",
