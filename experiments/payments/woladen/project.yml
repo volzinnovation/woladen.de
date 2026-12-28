@@ -1,0 +1,47 @@
+name: WoladenLab
+options:
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    GENERATE_INFOPLIST_FILE: YES
+    SUPPORTED_PLATFORMS: iphonesimulator
+    SWIFT_VERSION: "6.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  ReportsHost:
+    type: application
+    platform: iOS
+    sources: [ReportsHost.swift, Woladen.swift, Models]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.woladen.reports.host
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+  ReportsTests:
+    type: bundle.unit-test
+    platform: iOS
+    dependencies:
+      - target: ReportsHost
+    sources:
+      - path: Activation.swift
+      - path: Tests.swift
+      - path: RouteChecks
+      - path: Woladen.storekit
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.woladen.reports.tests
+schemes:
+  LocalReports:
+    build:
+      targets:
+        ReportsHost: [test]
+        ReportsTests: [test]
+    run:
+      storeKitConfiguration: Woladen.storekit
+    test:
+      targets: [ReportsTests]
+      gatherCoverageData: false
