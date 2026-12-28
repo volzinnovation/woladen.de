@@ -1,0 +1,50 @@
+{
+  "identifier": "00717BF3-7220-44D5-9D03-81B9AEB30E53",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_askToBuyEnabled": false,
+    "_billingGracePeriodEnabled": true,
+    "_billingIssuesEnabled": false,
+    "_failTransactionsEnabled": false,
+    "_interruptedPurchasesEnabled": false,
+    "_locale": "de_DE",
+    "_storefront": "DEU",
+    "_storeKitErrors": [],
+    "_timeRate": 0
+  },
+  "subscriptionGroups": [
+    {
+      "id": "20001",
+      "localizations": [],
+      "name": "Woladen local tests",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "19.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "20002",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Lokaler Test mit erfundenen Ladevorgängen.",
+              "displayName": "Woladen Stationsverlauf · Test",
+              "locale": "de_DE"
+            }
+          ],
+          "productID": "test.woladen.woladen-ios.year",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Woladen station history test year",
+          "subscriptionGroupID": "20001",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}
