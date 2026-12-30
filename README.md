@@ -142,3 +142,4 @@ node --test web/filtering.test.mjs web/location.test.mjs
 - Keep user-facing docs/help in German and technical docs in English.
 - Keep any local analytics checkout or generated data under ignored paths; do
   not commit it to this repository.
+- This project has nothing to do with the older [woladen.autos](https://woladen.autos/) project.
