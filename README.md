@@ -3,15 +3,19 @@
 # About woladen.de
 Purpose: **Find charging stations in Europe where charging your EV is fun.** Fun is defined as: Stations should be reliable and available and humans have someting to do in the vicinity of the charger. Chargers are classified into Gold/Silver/Bronce depending on the number of amenities nearby-
 
-[woladen.de](https://woladen.de/) allows you to discover recharging stations in Europe, we currently have data for 20+ countries and aim to pick up national data sources, as soon as they become available ( AFIR is in effect since Apr 2026, but adoption is slow in some countries).
+[woladen.de](https://woladen.de/) helps drivers find charging stations in all 27 EU countries, Switzerland, Norway and parts of the United Kingdom. Coverage varies by country and operator.
 
 This repository contains the public web frontend, native app source trees, and frontend/app assets. Backend ingestion, deployment, provider configuration, open-static bundle generation, analytics, and management reporting live in the private sister repository `volzinnovation/Woladen.de-analytics` (and is not open source).
 
 ## Current data coverage
 
-![Data coverage](web/img/chargers_naturalearth_purple.png)
+The **22 December 2026** catalog contains **368,997 stations** and **1,240,501 charging points** across [30 countries](#data-sources).
 
-Our aim is cover all of EU27 (subject to AFIR regulation), CH and NO.
+![Charging station locations across Europe, including the Azores, Madeira and the Canary Islands](web/img/chargers_naturalearth_purple.png)
+
+The map shows 368,497 stations. Purple dots overlap where a station has multiple charging points. Stations without individual point records get one dot each.
+
+The [country table](#data-sources) includes 500 stations omitted from the map. Of these, 404 have missing coordinates or fall outside the map area. The other 96 plot at least 20 km offshore based on [Natural Earth’s coastline data](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/).
 
 ## What This Repo Does
 
@@ -38,36 +42,47 @@ Our aim is cover all of EU27 (subject to AFIR regulation), CH and NO.
 
 ## Data Sources
 
-The data product is built from the national NAP charging registry, and data published by CPOs on their NAP accounts. We consume AFIR static metadata, and consume live occupancy feeds where possible, and combine this with open data from OpenStreetMap for amenities.
+The catalog combines national registers, operator feeds and OpenStreetMap data. Where available, the app also displays live occupancy from AFIR feeds.
 
-The open static bundle currently supports these country sources:
+The [public catalog summary](https://live-eu.woladen.de/data/open_static_summary.json) lists the sources and snapshot dates for each country. The December 2026 catalog combines snapshots from 25 August (Belgium) through 22 December.
 
-| Country | Primary source used by the bundle |
-| --- | --- |
-| AT | E-Control DATEX energy infrastructure table publication |
-| BE | EnergyVision OCPI locations, Road OCPI locations, Group INDIGO DATEX static data, and Monta AFIR charge-point table |
-| CH | Swiss BFE Ladestationen static OICP JSON |
-| CY | Traffic4Cyprus/FixCyprus DATEX II chargers |
-| CZ | MPO public charging-station register XLSX |
-| DE | `woladen.de` Bundesnetzagentur-derived static bundle rows |
-| DK | Monta AFIR charge-point table |
-| ES | DGT electrolineras DATEX II static charging infrastructure |
-| FI | Digitraffic DATEX locations |
-| FR | Base nationale IRVE static consolidation |
-| GR | Electrokinisi IDRO static charging-station JSON ZIP |
-| HU | NAP subscription DATEX II static snapshots for Eco-Movement and MVM Mobiliti |
-| IT | PUN public web-app signed static charging API aggregate |
-| LT | Via Lietuva DATEX II public charging infrastructure table |
-| LU | Public electrical charging stations WFS GeoJSON |
-| LV | Transportdata Eco-Movement and LVC DATEX energy infrastructure snapshots |
-| MT | Transport Malta eGIS Charging Points ArcGIS layer |
-| NL | NDW OCPI locations |
-| NO | NOBIL API v3 static charging-station datadump |
-| PL | EIPA reader static JSON files, with browser pages as fallback evidence |
-| PT | MOBI.E DATEX II v3 Energy Infrastructure Table Publication |
-| SE | NOBIL API v3 static charging-station datadump |
-| SI | NAP Prometej IDACS Energy Infrastructure Table Publication |
-| OSM | OpenStreetMap/Geofabrik PBFs for nearby amenities |
+A station can have several charging points. The table counts only points with individual records. The sources for Bulgaria, Romania and Slovakia list locations only, as do the records for 732 of Croatia’s 739 stations.
+
+| Code | Country | Stations | Charging points | Static data sources |
+| --- | --- | ---: | ---: | --- |
+| AT | Austria | 15,402 | 41,182 | E-Control DATEX II infrastructure table |
+| BE | Belgium | 17,955 | 64,430 | Eco-Movement, EnergyVision, Group INDIGO, Monta and Road |
+| BG | Bulgaria | 441 | 0 | Fines Charging locations |
+| CH | Switzerland | 9,296 | 20,333 | BFE Ladestationen (OICP) |
+| CY | Cyprus | 100 | 171 | Traffic4Cyprus / FixCyprus DATEX II |
+| CZ | Czechia | 3,671 | 6,410 | MPO public charging station register |
+| DE | Germany | 101,759 | 403,518 | Mobilithek AFIR feeds and Bundesnetzagentur |
+| DK | Denmark | 2,989 | 12,418 | Monta AFIR charging points |
+| EE | Estonia | 3 | 23 | Tesla DATEX II locations (partial network) |
+| ES | Spain | 12,074 | 35,684 | DGT Electrolineras DATEX II |
+| FI | Finland | 3,832 | 20,168 | Digitraffic AFIR DATEX II locations |
+| FR | France | 40,351 | 181,601 | National access point (PAN), consolidated IRVE register |
+| GB | United Kingdom | 684 | 2,406 | Monta UK (selected operators) |
+| GR | Greece | 4,278 | 9,975 | Electrokinisi IDRO register |
+| HR | Croatia | 739 | 13 | CRO IDRO, City of Zagreb and OpenStreetMap |
+| HU | Hungary | 2,353 | 4,755 | Eco-Movement, E.ON Drive Infrastructure and MVM Mobiliti |
+| IE | Ireland | 1,288 | 4,131 | Transport Infrastructure Ireland (TII) DXP |
+| IT | Italy | 32,034 | 79,819 | PUN public charging API |
+| LT | Lithuania | 3,681 | 18,381 | Via Lietuva DATEX II infrastructure table |
+| LU | Luxembourg | 212 | 1,133 | Multi-operator DATEX II locations on data.public.lu |
+| LV | Latvia | 1,137 | 3,308 | Transportdata DATEX II feeds from Eco-Movement and LVC |
+| MT | Malta | 185 | 185 | Transport Malta eGIS charging points |
+| NL | Netherlands | 80,659 | 198,370 | NDW / DOT-NL OCPI locations |
+| NO | Norway | 5,340 | 32,462 | NOBIL API v3 |
+| PL | Poland | 7,151 | 14,223 | EIPA charging point register |
+| PT | Portugal | 8,741 | 19,331 | MOBI.E DATEX II infrastructure table |
+| RO | Romania | 726 | 0 | OpenStreetMap charging locations |
+| SE | Sweden | 9,532 | 61,572 | NOBIL API v3 |
+| SI | Slovenia | 1,496 | 4,499 | Prometej IDACS infrastructure table |
+| SK | Slovakia | 888 | 0 | OpenStreetMap charging locations |
+| | **Total** | **368,997** | **1,240,501** | |
+
+[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) supply charging locations and nearby amenities via Geofabrik extracts. The map uses [Natural Earth](https://www.naturalearthdata.com/) shaded relief and coastlines.
 
 ## Live Data
 

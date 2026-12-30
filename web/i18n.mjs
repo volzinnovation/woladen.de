@@ -292,6 +292,8 @@ const FALLBACK_BUNDLE = {
     distributedBy: "Distributed by",
     contributorsTitle: "Contributors",
     studentsGroup: "Students of Hochschule Pforzheim, SS26",
+    projectDistinctionTitle: "Clarification",
+    projectDistinctionBody: "woladen.autos is a separate, independent project.",
     privacyTitle: "Privacy",
     privacyBody: "Location access is optional. When you use it, it focuses the map on your surroundings and sorts nearby stations. Favorites stay locally on your device.",
     privacyLink: "Privacy policy",
@@ -583,7 +585,7 @@ async function fetchBundle(language) {
     return FALLBACK_BUNDLE;
   }
   try {
-    const response = await fetch(new URL(`./i18n/${language}.json?v=20261019-catalog-info1`, import.meta.url));
+    const response = await fetch(new URL(`./i18n/${language}.json?v=20261230-project-note1`, import.meta.url));
     if (!response.ok) {
       return {};
     }
@@ -637,6 +639,15 @@ function updateMeta() {
 export function applyDocumentTranslations(root = document) {
   root.querySelectorAll("[data-i18n]").forEach((element) => {
     element.textContent = t(element.dataset.i18n);
+  });
+  root.querySelectorAll("[data-i18n-link]").forEach((element) => {
+    // Keep the link in the markup and let each translation position its label.
+    const link = element.querySelector("a");
+    if (!link?.textContent) return;
+    const parts = t(element.dataset.i18nLink).split(link.textContent);
+    if (parts.length === 2) {
+      element.replaceChildren(parts[0], link, parts[1]);
+    }
   });
   root.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
     element.setAttribute("placeholder", t(element.dataset.i18nPlaceholder));

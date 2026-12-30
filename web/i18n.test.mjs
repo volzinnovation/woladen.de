@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import { SUPPORTED_LANGUAGES } from "./i18n.mjs";
 
 const I18N_MODULE_URL = new URL("./i18n.mjs", import.meta.url);
 const INDEX_HTML_URL = new URL("./index.html", import.meta.url);
@@ -122,6 +123,16 @@ test("localized route bundles include route action labels", () => {
     const route = readBundle(filename.replace(/\.json$/, "")).route || {};
     const missing = routeActionKeys.filter((key) => !route[key]);
     assert.deepEqual(missing, [], `${filename} is missing route action labels`);
+  }
+});
+
+test("the project notice includes the link label exactly once in every language", () => {
+  const html = readText(INDEX_HTML_URL);
+  assert.match(html, /data-i18n-link="info\.projectDistinctionBody">\s*<a href="https:\/\/woladen\.autos\/"[^>]*>woladen\.autos<\/a>/);
+  for (const language of SUPPORTED_LANGUAGES) {
+    const { info } = language === "en" ? fallbackBundle() : readBundle(language);
+    assert.ok(info.projectDistinctionTitle, language);
+    assert.equal(info.projectDistinctionBody.split("woladen.autos").length, 2, language);
   }
 });
 

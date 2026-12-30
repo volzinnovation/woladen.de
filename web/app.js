@@ -112,7 +112,7 @@ import {
   populateLanguageSelect,
   setLanguage,
   t,
-} from "./i18n.mjs?v=20261019-catalog-info2";
+} from "./i18n.mjs?v=20261230-project-note2";
 import { distinctStationOperatorName } from "./station-detail.mjs?v=20260825-detail-operator1";
 
 /**
